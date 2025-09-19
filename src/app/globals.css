@@ -24,7 +24,7 @@ body {
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 0%;
+    --border: 0 0% 50%;
     --input: 60 30% 80%;
     --ring: 0 0% 50%;
     --chart-1: 12 76% 61%;
@@ -85,12 +85,4 @@ body {
   body {
     @apply bg-background text-foreground;
   }
-}
-
-.bg-reptile-green {
-    background-color: hsl(80, 25%, 40%);
-}
-
-.bg-dark-reptile-green {
-    background-color: hsl(80, 25%, 30%);
 }

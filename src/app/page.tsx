@@ -3,28 +3,16 @@
 import { useState, useEffect } from "react";
 import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
-import { Loader2, Share2, Shuffle, Megaphone, Truck, Book, Cpu, Building, Landmark, Plane, Wind, HeartPulse, Carrot } from "lucide-react";
+import { Loader2, Share2, Shuffle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { rerollCardWithFeedback } from "@/ai/flows/reroll-card-with-feedback";
 import { useToast } from "@/hooks/use-toast";
-
-const categoryIcons: { [key: string]: React.ElementType } = {
-  "Medios": Megaphone,
-  "Transporte": Truck,
-  "Educación": Book,
-  "Tecnología": Cpu,
-  "Construcción": Building,
-  "Finanzas": Landmark,
-  "Turismo": Plane,
-  "Energía": Wind,
-  "Salud": HeartPulse,
-  "Alimentación": Carrot,
-};
-
+import { Textarea } from "@/components/ui/textarea";
 
 export default function Home() {
   const [selectedCard, setSelectedCard] = useState<Company | null>(null);
   const [isRerolling, setIsRerolling] = useState(false);
+  const [feedback, setFeedback] = useState("");
   const [animationKey, setAnimationKey] = useState(0);
 
   const { toast } = useToast();
@@ -55,6 +43,15 @@ export default function Home() {
       return;
     }
 
+    if (!feedback) {
+      toast({
+        title: "Feedback required",
+        description: "Please provide some feedback to get a new card.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsRerolling(true);
     try {
       const availableCards = companyData
@@ -62,7 +59,7 @@ export default function Home() {
         .map((c) => JSON.stringify(c));
 
       const result = await rerollCardWithFeedback({
-        feedback: "Surprise me with something different.",
+        feedback,
         previousCard: JSON.stringify(selectedCard),
         availableCards,
       });
@@ -75,6 +72,7 @@ export default function Home() {
         setSelectedCard(newCard);
         setAnimationKey(prev => prev + 1);
       } else {
+        // If the AI fails to return a valid card, select a random one.
         handleSelectRandom();
         toast({
           title: "AI couldn't decide!",
@@ -88,6 +86,7 @@ export default function Home() {
         title: "An error occurred",
         description: "Could not get a new card. Please try again.",
       });
+      // Fallback to random selection on error
       handleSelectRandom();
     } finally {
       setIsRerolling(false);
@@ -96,65 +95,62 @@ export default function Home() {
 
 
   return (
-      <main className="flex min-h-screen w-full flex-col items-center justify-center bg-reptile-green p-4 sm:p-8">
+      <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 sm:p-8">
         <div className="w-full max-w-sm space-y-6">
           <header className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-headline">
-              Tarjeta de Negocios Aleatoria
+              Random Business Card
             </h1>
             <p className="mt-2 text-muted-foreground">
-              Descubre tu próximo emprendimiento.
+              Discover your next business venture.
             </p>
           </header>
 
-          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[288px] flex flex-col items-center justify-center space-y-4">
+          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[288px] flex items-center justify-center">
             {selectedCard ? (
-              <>
-                <Card className="w-full overflow-hidden shadow-lg border-4 bg-card border-black text-black">
-                  <CardHeader className="flex flex-row items-center gap-4">
-                    <div>
-                      <CardTitle className="font-headline text-2xl">{selectedCard.name}</CardTitle>
-                      <CardDescription>{selectedCard.category}</CardDescription>
-                    </div>
-                     {(() => {
-                        const Icon = categoryIcons[selectedCard.category];
-                        return Icon ? <Icon className="h-8 w-8 ml-auto" /> : null;
-                    })()}
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <h3 className="font-semibold">Actividad</h3>
-                      <p className="text-muted-foreground">{selectedCard.activity}</p>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Detalle Extra</h3>
-                      <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-                <Button onClick={handleShareToWhatsApp} variant="outline" size="sm" className="border-2 bg-dark-reptile-green text-white" disabled={!selectedCard}>
+              <Card className="w-full overflow-hidden shadow-lg border-2 border-border bg-card">
+                <CardHeader>
+                  <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
+                  <CardDescription>{selectedCard.category}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold">Actividad</h3>
+                    <p className="text-muted-foreground">{selectedCard.activity}</p>
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">Detalle Extra</h3>
+                    <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
+                  </div>
+                  <Button onClick={handleShareToWhatsApp} variant="outline" size="sm" className="mt-4" disabled={!selectedCard}>
                     <Share2 className="mr-2 h-4 w-4" />
-                    Compartir en WhatsApp
+                    Share on WhatsApp
                 </Button>
-              </>
-            ) : <div className="h-[288px]"></div>}
+                </CardContent>
+              </Card>
+            ) : null}
           </div>
           
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <Button onClick={handleSelectRandom} variant="secondary" className="border-4 border-black">
+              <Button onClick={handleSelectRandom} variant="secondary">
                 <Shuffle className="mr-2 h-4 w-4" />
-                Carta Aleatoria
+                Random Card
               </Button>
-              <Button onClick={handleRerollWithFeedback} disabled={isRerolling || !selectedCard} className="border-4 border-black">
+              <Button onClick={handleRerollWithFeedback} disabled={isRerolling}>
                 {isRerolling ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 h-4 w-4"><path d="M11.12 4.52a1.5 1.5 0 0 1 2.15 2.15l-4 4.04a.5.5 0 0 0 .38.84h6.5a1.5 1.5 0 0 1 1.5 1.5v3.38a1.5 1.5 0 0 1-2.15 2.15l-4-4.04a.5.5 0 0 0-.38-.84h-6.5a1.5 1.5 0 0 1-1.5-1.5v-3.38a1.5 1.5 0 0 1 2.15-2.15l4 4.04Z"/><path d="m5 12 4-4"/><path d="m19 12-4 4"/></svg>
                 )}
-                Re-rolar con IA
+                Re-roll with AI
               </Button>
             </div>
+            <Textarea
+              placeholder="Didn't like it? Tell the AI why..."
+              value={feedback}
+              onChange={(e) => setFeedback(e.target.value)}
+            />
           </div>
         </div>
       </main>
