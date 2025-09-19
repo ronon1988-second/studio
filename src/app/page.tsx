@@ -114,22 +114,19 @@ export default function Home() {
           text: `Aquí tienes una idea de negocio: ${selectedCard?.name}`,
         });
       } else {
-         const { name, activity, extraDetail } = selectedCard!;
-         const message = `*${name}*\n\n*Actividad:*\n${activity}\n\n*Detalles:*\n${extraDetail}`;
-         const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-         window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        toast({
+          title: "No se puede compartir",
+          description: "Tu navegador no admite compartir archivos. Intenta guardar la imagen y compartirla manualmente.",
+          variant: "destructive",
+        });
       }
     } catch (error) {
       console.error('Error al compartir', error);
       toast({
         title: "Error al compartir",
-        description: "No se pudo generar la imagen para compartir. Se compartirá como texto.",
+        description: "No se pudo generar la imagen para compartir.",
         variant: "destructive",
       });
-       const { name, activity, extraDetail } = selectedCard!;
-       const message = `*${name}*\n\n*Actividad:*\n${activity}\n\n*Detalles:*\n${extraDetail}`;
-       const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     }
   };
   
