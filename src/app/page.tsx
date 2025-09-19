@@ -49,11 +49,12 @@ function getFontEmbedCSS() {
       .then(css => {
         const fontURL = css.match(/url\((https:\/\/[^)]+)\)/)?.[1];
         if (!fontURL) {
-          return reject(new Error("Could not find font URL"));
+          // Fallback if font URL can't be parsed
+          return resolve('');
         }
         return fetch(fontURL);
       })
-      .then(res => res.blob())
+      .then(res => (res as Response).blob())
       .then(blob => {
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -66,7 +67,10 @@ function getFontEmbedCSS() {
         };
         reader.readAsDataURL(blob);
       })
-      .catch(reject);
+      .catch(err => {
+        console.error("Failed to fetch or process font, continuing without it.", err);
+        resolve(''); // Resolve with empty string on error to not block image generation
+      });
   });
 }
 
@@ -116,8 +120,8 @@ export default function Home() {
         });
       } else {
         toast({
-          title: "Función no compatible",
-          description: "Tu navegador no permite compartir archivos directamente. Inténtalo desde un móvil.",
+          title: "Función de compartir no disponible",
+          description: "Para compartir directamente, la app debe estar publicada en un sitio con HTTPS. Por ahora, no es posible en el entorno de desarrollo.",
           variant: "destructive",
         });
       }
