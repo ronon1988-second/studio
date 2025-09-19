@@ -104,6 +104,7 @@ export default function Home() {
       const dataUrl = await toPng(cardRef.current, { 
         quality: 0.95,
         fontEmbedCSS: fontEmbedCss as string,
+        backgroundColor: 'transparent',
       });
       const file = dataURLtoFile(dataUrl, 'tarjeta-de-negocios.png');
 
@@ -114,10 +115,13 @@ export default function Home() {
           text: `Aquí tienes una idea de negocio: ${selectedCard?.name}`,
         });
       } else {
+        const link = document.createElement('a');
+        link.download = 'tarjeta-de-negocios.png';
+        link.href = dataUrl;
+        link.click();
         toast({
-          title: "No se puede compartir",
-          description: "Tu navegador no admite compartir archivos. Intenta guardar la imagen y compartirla manualmente.",
-          variant: "destructive",
+          title: "Imagen descargada",
+          description: "La imagen de la tarjeta se ha descargado. Ahora puedes compartirla.",
         });
       }
     } catch (error) {
@@ -189,33 +193,35 @@ export default function Home() {
           </header>
           
           <div className="animate-in fade-in-50 duration-500 min-h-[320px] flex items-center justify-center">
-             {selectedCard && (
-              <div key={animationKey} className="w-full">
-                <Card ref={cardRef} className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-4 border-black bg-card">
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
-                        <CardDescription>{selectedCard.category}</CardDescription>
+             <div ref={cardRef} className="w-full">
+              {selectedCard && (
+                <div key={animationKey} className="w-full">
+                  <Card className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-4 border-black bg-card">
+                    <CardHeader>
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
+                          <CardDescription>{selectedCard.category}</CardDescription>
+                        </div>
+                        {categoryIcons[selectedCard.category] && 
+                          React.createElement(categoryIcons[selectedCard.category], { className: "h-6 w-6 text-muted-foreground" })
+                        }
                       </div>
-                      {categoryIcons[selectedCard.category] && 
-                        React.createElement(categoryIcons[selectedCard.category], { className: "h-6 w-6 text-muted-foreground" })
-                      }
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <h3 className="font-semibold">Actividad</h3>
-                      <p className="text-muted-foreground">{selectedCard.activity}</p>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold">Detalle Extra</h3>
-                      <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            )}
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div>
+                        <h3 className="font-semibold">Actividad</h3>
+                        <p className="text-muted-foreground">{selectedCard.activity}</p>
+                      </div>
+                      <div>
+                        <h3 className="font-semibold">Detalle Extra</h3>
+                        <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+            </div>
           </div>
           
           <div className="space-y-4">
