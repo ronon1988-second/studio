@@ -196,7 +196,7 @@ export default function Home() {
              <div ref={cardRef} className="w-full">
               {selectedCard && (
                 <div key={animationKey} className="w-full">
-                  <Card className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-2 border-black bg-card">
+                  <Card className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-4 border-black bg-card">
                     <CardHeader>
                       <div className="flex justify-between items-start">
                         <div>
