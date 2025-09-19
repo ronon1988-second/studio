@@ -115,13 +115,10 @@ export default function Home() {
           text: `Aquí tienes una idea de negocio: ${selectedCard?.name}`,
         });
       } else {
-        const link = document.createElement('a');
-        link.download = 'tarjeta-de-negocios.png';
-        link.href = dataUrl;
-        link.click();
         toast({
-          title: "Imagen descargada",
-          description: "La imagen de la tarjeta se ha descargado. Ahora puedes compartirla.",
+          title: "Función no compatible",
+          description: "Tu navegador no permite compartir archivos directamente. Inténtalo desde un móvil.",
+          variant: "destructive",
         });
       }
     } catch (error) {
