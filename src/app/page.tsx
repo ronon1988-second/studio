@@ -3,11 +3,23 @@
 import { useState, useEffect } from "react";
 import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
-import { Loader2, Share2, Shuffle } from "lucide-react";
+import { Loader2, Share2, Shuffle, Briefcase, Building, Bus, GraduationCap, HeartPulse, Laptop, Leaf, Utensils, PiggyBank, Plane } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { rerollCardWithFeedback } from "@/ai/flows/reroll-card-with-feedback";
 import { useToast } from "@/hooks/use-toast";
-import { Textarea } from "@/components/ui/textarea";
+
+const categoryIcons: { [key: string]: React.ElementType } = {
+  "Tecnología": Laptop,
+  "Medios": Briefcase,
+  "Transporte": Bus,
+  "Educación": GraduationCap,
+  "Construcción": Building,
+  "Finanzas": PiggyBank,
+  "Turismo": Plane,
+  "Energía": Leaf,
+  "Salud": HeartPulse,
+  "Alimentación": Utensils,
+};
 
 export default function Home() {
   const [selectedCard, setSelectedCard] = useState<Company | null>(null);
@@ -96,22 +108,29 @@ export default function Home() {
 
   return (
       <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 sm:p-8">
-        <div className="w-full max-w-sm space-y-6">
+        <div className="w-full max-w-xs space-y-6">
           <header className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-headline">
-              Random Business Card
+              Tarjeta de Negocios Aleatoria
             </h1>
             <p className="mt-2 text-muted-foreground">
-              Discover your next business venture.
+              Descubre tu próxima aventura empresarial.
             </p>
           </header>
 
           <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[288px] flex items-center justify-center">
             {selectedCard ? (
-              <Card className="w-full overflow-hidden shadow-lg border-2 border-border bg-card">
+              <Card className="w-full overflow-hidden shadow-lg border-4 border-black bg-card">
                 <CardHeader>
-                  <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
-                  <CardDescription>{selectedCard.category}</CardDescription>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
+                      <CardDescription>{selectedCard.category}</CardDescription>
+                    </div>
+                    {categoryIcons[selectedCard.category] && 
+                      React.createElement(categoryIcons[selectedCard.category], { className: "h-6 w-6 text-muted-foreground" })
+                    }
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
@@ -122,20 +141,22 @@ export default function Home() {
                     <h3 className="font-semibold">Detalle Extra</h3>
                     <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
                   </div>
-                  <Button onClick={handleShareToWhatsApp} variant="outline" size="sm" className="mt-4" disabled={!selectedCard}>
-                    <Share2 className="mr-2 h-4 w-4" />
-                    Share on WhatsApp
-                </Button>
                 </CardContent>
               </Card>
             ) : null}
           </div>
           
           <div className="space-y-4">
+             <div className="flex justify-center">
+                <Button onClick={handleShareToWhatsApp} size="sm" className="bg-green-800 hover:bg-green-900 text-white" disabled={!selectedCard}>
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Compartir en WhatsApp
+                </Button>
+            </div>
             <div className="grid grid-cols-2 gap-4">
               <Button onClick={handleSelectRandom} variant="secondary">
                 <Shuffle className="mr-2 h-4 w-4" />
-                Random Card
+                Carta Aleatoria
               </Button>
               <Button onClick={handleRerollWithFeedback} disabled={isRerolling}>
                 {isRerolling ? (
@@ -143,14 +164,9 @@ export default function Home() {
                 ) : (
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2 h-4 w-4"><path d="M11.12 4.52a1.5 1.5 0 0 1 2.15 2.15l-4 4.04a.5.5 0 0 0 .38.84h6.5a1.5 1.5 0 0 1 1.5 1.5v3.38a1.5 1.5 0 0 1-2.15 2.15l-4-4.04a.5.5 0 0 0-.38-.84h-6.5a1.5 1.5 0 0 1-1.5-1.5v-3.38a1.5 1.5 0 0 1 2.15-2.15l4 4.04Z"/><path d="m5 12 4-4"/><path d="m19 12-4 4"/></svg>
                 )}
-                Re-roll with AI
+                Reintentar con IA
               </Button>
             </div>
-            <Textarea
-              placeholder="Didn't like it? Tell the AI why..."
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-            />
           </div>
         </div>
       </main>
