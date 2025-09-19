@@ -5,7 +5,7 @@ import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Share2, Shuffle } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { rerollCardWithFeedback } from "@/ai/flows/reroll-card-with-feedback";
 import { useToast } from "@/hooks/use-toast";
 
@@ -16,12 +16,6 @@ export default function Home() {
   const [animationKey, setAnimationKey] = useState(0);
 
   const { toast } = useToast();
-
-  useEffect(() => {
-    // Select an initial random card on mount
-    const randomIndex = Math.floor(Math.random() * companyData.length);
-    setSelectedCard(companyData[randomIndex]);
-  }, []);
   
   const handleSelectRandom = () => {
     let newCard: Company;
@@ -44,7 +38,11 @@ export default function Home() {
   };
   
   const handleRerollWithFeedback = async () => {
-    if (!selectedCard) return;
+    if (!selectedCard) {
+      // If no card is selected, just get a random one.
+      handleSelectRandom();
+      return;
+    }
 
     setIsRerolling(true);
     try {
@@ -89,7 +87,7 @@ export default function Home() {
 
   return (
       <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4 sm:p-8">
-        <div className="w-full max-w-md space-y-8">
+        <div className="w-full max-w-md space-y-6">
           <header className="text-center">
             <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl font-headline">
               Random Business Card
@@ -99,43 +97,42 @@ export default function Home() {
             </p>
           </header>
 
-          <div key={animationKey} className="animate-in fade-in-50 duration-500">
+          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[256px] flex items-center justify-center">
             {selectedCard ? (
-               <Card className="w-full overflow-hidden shadow-lg border-2">
+               <Card className="w-full overflow-hidden shadow-lg border">
                 <CardHeader>
                   <CardTitle className="font-headline text-2xl">{selectedCard.name}</CardTitle>
                   <CardDescription>{selectedCard.category}</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div>
-                    <h3 className="font-semibold text-foreground">Actividad</h3>
+                    <h3 className="font-semibold text-card-foreground">Actividad</h3>
                     <p className="text-muted-foreground">{selectedCard.activity}</p>
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Detalle Extra</h3>
+                    <h3 className="font-semibold text-card-foreground">Detalle Extra</h3>
                     <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
                   </div>
                 </CardContent>
-                <CardFooter>
-                    <Button onClick={handleShareToWhatsApp} className="w-full" variant="outline">
-                        <Share2 className="mr-2 h-4 w-4" />
-                        Share on WhatsApp
-                    </Button>
-                </CardFooter>
               </Card>
             ) : (
-              <Card className="flex h-96 w-full items-center justify-center border-2">
-                <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+              <Card className="flex h-64 w-full items-center justify-center border-2 border-dashed">
+                <p className="text-muted-foreground">Click a button to get a card</p>
               </Card>
             )}
           </div>
-
+          
           <div className="space-y-4">
+            <Button onClick={handleShareToWhatsApp} className="w-full" variant="outline" disabled={!selectedCard}>
+                <Share2 className="mr-2 h-4 w-4" />
+                Share on WhatsApp
+            </Button>
             <Textarea
-              placeholder="Didn't like it? Tell us why and we'll find a better one..."
+              placeholder={selectedCard ? "Didn't like it? Tell us why and we'll find a better one..." : "Click a button to get started..."}
               value={feedback}
               onChange={(e) => setFeedback(e.target.value)}
               className="bg-card"
+              disabled={!selectedCard}
             />
             <div className="grid grid-cols-2 gap-4">
               <Button onClick={handleSelectRandom} variant="secondary">

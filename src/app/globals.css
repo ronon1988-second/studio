@@ -8,10 +8,10 @@ body {
 
 @layer base {
   :root {
-    --background: 60 56% 91%;
+    --background: 210 40% 96.1%;
     --foreground: 0 0% 20%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 20%;
+    --card: 45 50% 90%;
+    --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 20%;
     --primary: 0 0% 20%;
@@ -24,7 +24,7 @@ body {
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 60 30% 80%;
+    --border: 0 0% 80%;
     --input: 60 30% 80%;
     --ring: 0 0% 50%;
     --chart-1: 12 76% 61%;
