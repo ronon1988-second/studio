@@ -215,7 +215,7 @@ export default function Home() {
                       </div>
                       <div>
                         <h3 className="font-semibold text-sm">Detalle Extra</h3>
-                        <p className="text-sm text-muted-foreground">{selectedCard.extraDetail}</p>
+                        <p className="text-sm text-muted-foreground italic">{selectedCard.extraDetail}</p>
                       </div>
                     </CardContent>
                   </Card>

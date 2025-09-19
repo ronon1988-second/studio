@@ -8,9 +8,9 @@ body {
 
 @layer base {
   :root {
-    --background: 90 25% 92%;
+    --background: 90 25% 85%;
     --foreground: 0 0% 10%;
-    --card: 60 50% 95%;
+    --card: 60 50% 90%;
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 20%;
