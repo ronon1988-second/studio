@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Loader2, Share2, Shuffle } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { rerollCardWithFeedback } from "@/ai/flows/reroll-card-with-feedback";
@@ -51,7 +50,7 @@ export default function Home() {
         .map((c) => JSON.stringify(c));
 
       const result = await rerollCardWithFeedback({
-        feedback: feedback || "Surprise me with something different.",
+        feedback: "Surprise me with something different.",
         previousCard: JSON.stringify(selectedCard),
         availableCards,
       });
@@ -97,49 +96,40 @@ export default function Home() {
             </p>
           </header>
 
-          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[256px] flex items-center justify-center">
+          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[256px] flex flex-col items-center justify-center space-y-4">
             {selectedCard ? (
-               <Card className="w-full overflow-hidden shadow-lg border">
-                <CardHeader>
-                  <CardTitle className="font-headline text-2xl">{selectedCard.name}</CardTitle>
-                  <CardDescription>{selectedCard.category}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <h3 className="font-semibold text-card-foreground">Actividad</h3>
-                    <p className="text-muted-foreground">{selectedCard.activity}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-card-foreground">Detalle Extra</h3>
-                    <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card className="flex h-64 w-full items-center justify-center border-2 border-dashed">
-                <p className="text-muted-foreground">Click a button to get a card</p>
-              </Card>
-            )}
+              <>
+                <Card className="w-full overflow-hidden shadow-lg border-2">
+                  <CardHeader>
+                    <CardTitle className="font-headline text-2xl">{selectedCard.name}</CardTitle>
+                    <CardDescription>{selectedCard.category}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <h3 className="font-semibold text-card-foreground">Actividad</h3>
+                      <p className="text-muted-foreground">{selectedCard.activity}</p>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-card-foreground">Detalle Extra</h3>
+                      <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Button onClick={handleShareToWhatsApp} variant="outline" size="sm" className="border-2" disabled={!selectedCard}>
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Share on WhatsApp
+                </Button>
+              </>
+            ) : null}
           </div>
           
           <div className="space-y-4">
-            <Button onClick={handleShareToWhatsApp} className="w-full" variant="outline" disabled={!selectedCard}>
-                <Share2 className="mr-2 h-4 w-4" />
-                Share on WhatsApp
-            </Button>
-            <Textarea
-              placeholder={selectedCard ? "Didn't like it? Tell us why and we'll find a better one..." : "Click a button to get started..."}
-              value={feedback}
-              onChange={(e) => setFeedback(e.target.value)}
-              className="bg-card"
-              disabled={!selectedCard}
-            />
             <div className="grid grid-cols-2 gap-4">
-              <Button onClick={handleSelectRandom} variant="secondary">
+              <Button onClick={handleSelectRandom} variant="secondary" className="border-2">
                 <Shuffle className="mr-2 h-4 w-4" />
                 Random Card
               </Button>
-              <Button onClick={handleRerollWithFeedback} disabled={isRerolling}>
+              <Button onClick={handleRerollWithFeedback} disabled={isRerolling || !selectedCard} className="border-2">
                 {isRerolling ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (

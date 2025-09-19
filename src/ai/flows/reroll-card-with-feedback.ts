@@ -48,7 +48,7 @@ User Feedback: {{{feedback}}}
 Previous Card: {{{previousCard}}}
 Available Cards: {{{availableCards}}}
 
-Select a new card that addresses the user's feedback. The new card must be from the list of available cards. Just provide the card itself, no other information, explanation, or embellishment.`,
+Select a new card that addresses the user's feedback. The new card must be from the list of available cards. Just provide the card itself, no other information, explanation, or embellishment. If the feedback is generic, just pick a different card.`,
 });
 
 const rerollCardWithFeedbackFlow = ai.defineFlow(
