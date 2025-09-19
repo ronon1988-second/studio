@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useRef } from "react";
 import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
 import { Loader2, Share2, Shuffle, Briefcase, Building, Bus, GraduationCap, HeartPulse, Laptop, Leaf, Utensils, PiggyBank, Plane } from "lucide-react";
@@ -196,12 +196,12 @@ export default function Home() {
              <div ref={cardRef} className="w-full">
               {selectedCard && (
                 <div key={animationKey} className="w-full">
-                  <Card className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-4 border-black bg-card">
+                  <Card className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-2 border-gray-300 bg-card">
                     <CardHeader>
                       <div className="flex justify-between items-start">
                         <div>
-                          <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
-                          <CardDescription>{selectedCard.category}</CardDescription>
+                          <CardTitle className="text-xl font-semibold">{selectedCard.name}</CardTitle>
+                          <CardDescription className="text-xs">{selectedCard.category}</CardDescription>
                         </div>
                         {categoryIcons[selectedCard.category] && 
                           React.createElement(categoryIcons[selectedCard.category], { className: "h-6 w-6 text-muted-foreground" })
@@ -210,12 +210,12 @@ export default function Home() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div>
-                        <h3 className="font-semibold">Actividad</h3>
-                        <p className="text-muted-foreground">{selectedCard.activity}</p>
+                        <h3 className="font-semibold text-sm">Actividad</h3>
+                        <p className="text-sm text-muted-foreground">{selectedCard.activity}</p>
                       </div>
                       <div>
-                        <h3 className="font-semibold">Detalle Extra</h3>
-                        <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
+                        <h3 className="font-semibold text-sm">Detalle Extra</h3>
+                        <p className="text-sm text-muted-foreground">{selectedCard.extraDetail}</p>
                       </div>
                     </CardContent>
                   </Card>
