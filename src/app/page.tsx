@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
 import { Loader2, Share2, Shuffle, Briefcase, Building, Bus, GraduationCap, HeartPulse, Laptop, Leaf, Utensils, PiggyBank, Plane } from "lucide-react";
