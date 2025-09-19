@@ -42,6 +42,34 @@ function dataURLtoFile(dataurl: string, filename: string) {
   return new File([u8arr], filename, {type:mime});
 }
 
+function getFontEmbedCSS() {
+  return new Promise((resolve, reject) => {
+    fetch('https://fonts.googleapis.com/css2?family=Inter&display=swap')
+      .then(res => res.text())
+      .then(css => {
+        const fontURL = css.match(/url\((https:\/\/[^)]+)\)/)?.[1];
+        if (!fontURL) {
+          return reject(new Error("Could not find font URL"));
+        }
+        return fetch(fontURL);
+      })
+      .then(res => res.blob())
+      .then(blob => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const base64 = (reader.result as string).split(',')[1];
+          const fontCss = `@font-face {
+            font-family: 'Inter';
+            src: url(data:font/woff2;base64,${base64}) format('woff2');
+          }`;
+          resolve(fontCss);
+        };
+        reader.readAsDataURL(blob);
+      })
+      .catch(reject);
+  });
+}
+
 
 export default function Home() {
   const [selectedCard, setSelectedCard] = useState<Company | null>(null);
@@ -72,7 +100,11 @@ export default function Home() {
     }
   
     try {
-      const dataUrl = await toPng(cardRef.current, { quality: 0.95 });
+      const fontEmbedCss = await getFontEmbedCSS();
+      const dataUrl = await toPng(cardRef.current, { 
+        quality: 0.95,
+        fontEmbedCSS: fontEmbedCss as string,
+      });
       const file = dataURLtoFile(dataUrl, 'tarjeta-de-negocios.png');
 
       if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -159,41 +191,37 @@ export default function Home() {
             </p>
           </header>
           
-          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[320px] flex items-center justify-center">
-            {selectedCard ? (
-              <Card ref={cardRef} className="w-full overflow-hidden shadow-lg border-4 border-black bg-card">
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
-                      <CardDescription>{selectedCard.category}</CardDescription>
+          <div className="animate-in fade-in-50 duration-500 min-h-[320px] flex items-center justify-center">
+             {selectedCard && (
+              <div key={animationKey} className="w-full">
+                <Card ref={cardRef} className="w-full max-w-[280px] mx-auto overflow-hidden shadow-lg border-4 border-black bg-card">
+                  <CardHeader>
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <CardTitle className="font-headline">{selectedCard.name}</CardTitle>
+                        <CardDescription>{selectedCard.category}</CardDescription>
+                      </div>
+                      {categoryIcons[selectedCard.category] && 
+                        React.createElement(categoryIcons[selectedCard.category], { className: "h-6 w-6 text-muted-foreground" })
+                      }
                     </div>
-                    {categoryIcons[selectedCard.category] && 
-                      React.createElement(categoryIcons[selectedCard.category], { className: "h-6 w-6 text-muted-foreground" })
-                    }
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div>
-                    <h3 className="font-semibold">Actividad</h3>
-                    <p className="text-muted-foreground">{selectedCard.activity}</p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold">Detalle Extra</h3>
-                    <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            ) : null}
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div>
+                      <h3 className="font-semibold">Actividad</h3>
+                      <p className="text-muted-foreground">{selectedCard.activity}</p>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">Detalle Extra</h3>
+                      <p className="text-muted-foreground">{selectedCard.extraDetail}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
           
           <div className="space-y-4">
-             <div className="flex justify-center">
-                <Button onClick={handleShareToWhatsApp} size="sm" className="bg-green-800 hover:bg-green-900 text-white" disabled={!selectedCard}>
-                    <Share2 className="mr-2 h-4 w-4" />
-                    Compartir
-                </Button>
-            </div>
             <div className="grid grid-cols-2 gap-4">
               <Button onClick={handleSelectRandom} variant="secondary">
                 <Shuffle className="mr-2 h-4 w-4" />
@@ -207,6 +235,12 @@ export default function Home() {
                 )}
                 Reintentar con IA
               </Button>
+            </div>
+             <div className="flex justify-center">
+                <Button onClick={handleShareToWhatsApp} size="sm" className="bg-green-800 hover:bg-green-900 text-white" disabled={!selectedCard}>
+                    <Share2 className="mr-2 h-4 w-4" />
+                    Compartir
+                </Button>
             </div>
           </div>
         </div>
