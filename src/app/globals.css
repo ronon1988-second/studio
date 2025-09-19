@@ -8,8 +8,8 @@ body {
 
 @layer base {
   :root {
-    --background: 90 25% 90%;
-    --foreground: 0 0% 20%;
+    --background: 120 30% 95%;
+    --foreground: 0 0% 10%;
     --card: 45 50% 90%;
     --card-foreground: 0 0% 0%;
     --popover: 0 0% 100%;
@@ -85,4 +85,12 @@ body {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.bg-reptile-green {
+    background-color: hsl(80, 25%, 40%);
+}
+
+.bg-dark-reptile-green {
+    background-color: hsl(80, 25%, 30%);
 }
