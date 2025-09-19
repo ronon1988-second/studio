@@ -110,7 +110,7 @@ export default function Home() {
           <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[288px] flex flex-col items-center justify-center space-y-4">
             {selectedCard ? (
               <>
-                <Card className="w-full overflow-hidden shadow-lg border-4 bg-beige-100 border-gray-400 text-black">
+                <Card className="w-full overflow-hidden shadow-lg border-4 bg-card border-black text-black">
                   <CardHeader className="flex flex-row items-center gap-4">
                     <div>
                       <CardTitle className="font-headline text-2xl">{selectedCard.name}</CardTitle>
@@ -142,11 +142,11 @@ export default function Home() {
           
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
-              <Button onClick={handleSelectRandom} variant="secondary" className="border-4">
+              <Button onClick={handleSelectRandom} variant="secondary" className="border-4 border-black">
                 <Shuffle className="mr-2 h-4 w-4" />
                 Carta Aleatoria
               </Button>
-              <Button onClick={handleRerollWithFeedback} disabled={isRerolling || !selectedCard} className="border-4">
+              <Button onClick={handleRerollWithFeedback} disabled={isRerolling || !selectedCard} className="border-4 border-black">
                 {isRerolling ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
