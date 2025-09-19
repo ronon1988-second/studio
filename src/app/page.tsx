@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { companyData, type Company } from "@/lib/company-data";
 import { Button } from "@/components/ui/button";
 import { Loader2, Share2, Shuffle, Briefcase, Building, Bus, GraduationCap, HeartPulse, Laptop, Leaf, Utensils, PiggyBank, Plane } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { rerollCardWithFeedback } from "@/ai/flows/reroll-card-with-feedback";
 import { useToast } from "@/hooks/use-toast";
+import { toPng } from 'html-to-image';
 
 const categoryIcons: { [key: string]: React.ElementType } = {
   "Tecnología": Laptop,
@@ -21,11 +22,32 @@ const categoryIcons: { [key: string]: React.ElementType } = {
   "Alimentación": Utensils,
 };
 
+// Function to convert data URL to File object
+function dataURLtoFile(dataurl: string, filename: string) {
+  const arr = dataurl.split(',');
+  if (arr.length < 2) {
+    return null;
+  }
+  const mimeMatch = arr[0].match(/:(.*?);/);
+  if (!mimeMatch || mimeMatch.length < 2) {
+    return null;
+  }
+  const mime = mimeMatch[1];
+  const bstr = atob(arr[1]);
+  let n = bstr.length;
+  const u8arr = new Uint8Array(n);
+  while(n--){
+      u8arr[n] = bstr.charCodeAt(n);
+  }
+  return new File([u8arr], filename, {type:mime});
+}
+
+
 export default function Home() {
   const [selectedCard, setSelectedCard] = useState<Company | null>(null);
   const [isRerolling, setIsRerolling] = useState(false);
-  const [feedback, setFeedback] = useState("");
   const [animationKey, setAnimationKey] = useState(0);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const { toast } = useToast();
   
@@ -39,28 +61,49 @@ export default function Home() {
     setAnimationKey(prev => prev + 1);
   };
 
-  const handleShareToWhatsApp = () => {
-    if (!selectedCard) return;
+  const handleShareToWhatsApp = async () => {
+    if (!cardRef.current) {
+      toast({
+        title: "Error",
+        description: "No se pudo capturar la tarjeta.",
+        variant: "destructive",
+      });
+      return;
+    }
+  
+    try {
+      const dataUrl = await toPng(cardRef.current, { quality: 0.95 });
+      const file = dataURLtoFile(dataUrl, 'tarjeta-de-negocios.png');
 
-    const { name, activity, extraDetail } = selectedCard;
-    const message = `*${name}*\n\n*Actividad:*\n${activity}\n\n*Detalles:*\n${extraDetail}`;
-    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-    
-    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Tarjeta de Negocios',
+          text: `Aquí tienes una idea de negocio: ${selectedCard?.name}`,
+        });
+      } else {
+         const { name, activity, extraDetail } = selectedCard!;
+         const message = `*${name}*\n\n*Actividad:*\n${activity}\n\n*Detalles:*\n${extraDetail}`;
+         const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+         window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      }
+    } catch (error) {
+      console.error('Error al compartir', error);
+      toast({
+        title: "Error al compartir",
+        description: "No se pudo generar la imagen para compartir. Se compartirá como texto.",
+        variant: "destructive",
+      });
+       const { name, activity, extraDetail } = selectedCard!;
+       const message = `*${name}*\n\n*Actividad:*\n${activity}\n\n*Detalles:*\n${extraDetail}`;
+       const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    }
   };
   
   const handleRerollWithFeedback = async () => {
     if (!selectedCard) {
       handleSelectRandom();
-      return;
-    }
-
-    if (!feedback) {
-      toast({
-        title: "Feedback required",
-        description: "Please provide some feedback to get a new card.",
-        variant: "destructive",
-      });
       return;
     }
 
@@ -71,7 +114,7 @@ export default function Home() {
         .map((c) => JSON.stringify(c));
 
       const result = await rerollCardWithFeedback({
-        feedback,
+        feedback: "dame otra",
         previousCard: JSON.stringify(selectedCard),
         availableCards,
       });
@@ -84,21 +127,19 @@ export default function Home() {
         setSelectedCard(newCard);
         setAnimationKey(prev => prev + 1);
       } else {
-        // If the AI fails to return a valid card, select a random one.
         handleSelectRandom();
         toast({
-          title: "AI couldn't decide!",
-          description: "Here's a random one instead.",
+          title: "¡La IA no pudo decidir!",
+          description: "Aquí tienes una aleatoria.",
         });
       }
     } catch (error) {
       console.error("Error rerolling card:", error);
       toast({
         variant: "destructive",
-        title: "An error occurred",
-        description: "Could not get a new card. Please try again.",
+        title: "Ocurrió un error",
+        description: "No se pudo obtener una nueva tarjeta. Por favor, inténtalo de nuevo.",
       });
-      // Fallback to random selection on error
       handleSelectRandom();
     } finally {
       setIsRerolling(false);
@@ -117,10 +158,10 @@ export default function Home() {
               Descubre tu próxima aventura empresarial.
             </p>
           </header>
-
-          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[288px] flex items-center justify-center">
+          
+          <div key={animationKey} className="animate-in fade-in-50 duration-500 min-h-[320px] flex items-center justify-center">
             {selectedCard ? (
-              <Card className="w-full overflow-hidden shadow-lg border-4 border-black bg-card">
+              <Card ref={cardRef} className="w-full overflow-hidden shadow-lg border-4 border-black bg-card">
                 <CardHeader>
                   <div className="flex justify-between items-start">
                     <div>
@@ -150,7 +191,7 @@ export default function Home() {
              <div className="flex justify-center">
                 <Button onClick={handleShareToWhatsApp} size="sm" className="bg-green-800 hover:bg-green-900 text-white" disabled={!selectedCard}>
                     <Share2 className="mr-2 h-4 w-4" />
-                    Compartir en WhatsApp
+                    Compartir
                 </Button>
             </div>
             <div className="grid grid-cols-2 gap-4">
